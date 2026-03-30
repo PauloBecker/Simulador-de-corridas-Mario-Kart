@@ -41,6 +41,41 @@ async function logRollResult(characterName, block, diceResult, attribute){
     
 }
 
+function handleConfronto(character1, character2, diceResult1, diceResult2) {
+    let powerResult1 = diceResult1 + character1.PODER;
+    let powerResult2 = diceResult2 + character2.PODER;
+
+    console.log(`${character1.NOME} confrontou com ${character2.NOME}! 🥊`);
+    console.log(`${character1.NOME} 🎲 poder: ${diceResult1} + ${character1.PODER} = ${powerResult1}`);
+    console.log(`${character2.NOME} 🎲 poder: ${diceResult2} + ${character2.PODER} = ${powerResult2}`);
+
+    // Sorteio do item (casco ou bomba)
+    const itens = [
+        { nome: "casco 🐢", pontos: -1 },
+        { nome: "bomba 💣", pontos: -2 }
+    ];
+    const itemSorteado = itens[Math.floor(Math.random() * itens.length)];
+    console.log(`Item sorteado: ${itemSorteado.nome}`);
+
+    if (powerResult1 > powerResult2) {
+        console.log(`${character1.NOME} venceu o confronto!`);
+        character2.PONTOS += itemSorteado.pontos; // perdedor sofre penalidade
+        if (character2.PONTOS < 0) character2.PONTOS = 0; // não pode ser negativo
+        character1.PONTOS++; // vencedor ganha turbo
+        console.log(`${character2.NOME} perdeu ${Math.abs(itemSorteado.pontos)} ponto(s).`);
+        console.log(`${character1.NOME} ganhou +1 ponto de turbo! 🚀`);
+    } else if (powerResult2 > powerResult1) {
+        console.log(`${character2.NOME} venceu o confronto!`);
+        character1.PONTOS += itemSorteado.pontos;
+        if (character1.PONTOS < 0) character1.PONTOS = 0;
+        character2.PONTOS++;
+        console.log(`${character1.NOME} perdeu ${Math.abs(itemSorteado.pontos)} ponto(s).`);
+        console.log(`${character2.NOME} ganhou +1 ponto de turbo! 🚀`);
+    } else {
+        console.log("Confronto empatado! Nenhum ponto foi perdido.");
+    }
+}
+
 async function playRaceEngine(character1, character2){
     for(let round = 1; round <= 5; round++){
         console.log(`🏁 Rodada ${round}`);
@@ -75,24 +110,35 @@ async function playRaceEngine(character1, character2){
             await logRollResult(character2.NOME, "manobrabilidade", diceResult2,character2.MANOBRABILIDADE);
         }
         if(block === "CONFRONTO"){
-            let powerResult1 = diceResult1 + character1.PODER;
-            let powerResult2 = diceResult2 + character2.PODER;
+            handleConfronto(character1, character2, diceResult1, diceResult2);
 
-            console.log(`${character1.NOME} confrontou com ${character2.NOME}!
-               🥊 `);
-            await logRollResult(character1.NOME, "poder", diceResult1,character1.PODER);
-            await logRollResult(character2.NOME, "poder", diceResult2,character2.PODER);
+            // let powerResult1 = diceResult1 + character1.PODER;
+            // let powerResult2 = diceResult2 + character2.PODER;
+
+            // console.log(`${character1.NOME} confrontou com ${character2.NOME}!
+            //    🥊 `);
+            // await logRollResult(character1.NOME, "poder", diceResult1,character1.PODER);
+            // await logRollResult(character2.NOME, "poder", diceResult2,character2.PODER);
+
+            // const itens = [
+            //     { nome: "casco 🐢", PONTOS: -1},
+            //     { nome: "bomba 💣", PONTOS: -2 }
+            // ];
+
+            // const itemSorteado = itens[Math.floor(Math.random() * itens.length)];
+            // console.log(`Item sorteado: ${itemSorteado.nome}`);
             
-            if(powerResult1 > powerResult2 && character2.PONTOS > 0){
-                console.log(`${character1.NOME} venceu o confronto! ${character2.NOME} perdeu 1 ponto 🐢`);
-                character2.PONTOS--;
-            }
-            if(powerResult2 > powerResult1 && character1.PONTOS > 0){
-                console.log(`${character2.NOME} venceu o confronto! ${character1.NOME} perdeu 1 ponto 🐢`);
-                character1.PONTOS--;
-            }
+            
+            // if(powerResult1 > powerResult2 && character2.PONTOS > 0){
+            //     console.log(`${character1.NOME} venceu o confronto! ${character2.NOME} perdeu 1 ponto 🐢`);
+            //     character2.PONTOS--;
+            // }
+            // if(powerResult2 > powerResult1 && character1.PONTOS > 0){
+            //     console.log(`${character2.NOME} venceu o confronto! ${character1.NOME} perdeu 1 ponto 🐢`);
+            //     character1.PONTOS--;
+            // }
                          
-            console.log(powerResult1 === powerResult2 ? "Confronto empatado! Nenhum ponto foi perdido." : "");
+            // console.log(powerResult1 === powerResult2 ? "Confronto empatado! Nenhum ponto foi perdido." : "");
                 
             }
             //Verificando o vencedor
